@@ -1,0 +1,74 @@
+{#- A transit provider. It stands in for the Internet, and is not ours to configure. -#}
+hostname {{ n.name }}
+!
+{% for l in n.links %}
+interface {{ l.ifname }}
+ ip address {{ l.ip }}/31
+!
+{% endfor %}
+interface to-client
+ ip address {{ n.client_gw }}/24
+!
+bfd
+ profile fast
+  receive-interval {{ timers.bfd_interval_ms }}
+  transmit-interval {{ timers.bfd_interval_ms }}
+!
+{% if inv.transit_rov %}
+rpki
+ rpki cache tcp {{ rpki_ip }} 8282 preference 1
+exit
+!
+route-map FROM-CUSTOMER deny 5
+ match rpki invalid
+!
+route-map FROM-PEER deny 5
+ match rpki invalid
+!
+{% endif %}
+bgp community-list standard DRAINING seq 5 permit graceful-shutdown
+bgp community-list standard CUSTOMER seq 5 permit {{ n.asn }}:1
+!
+route-map FROM-CUSTOMER permit 10
+ description RFC 8326: use a route that is being drained only as a last resort
+ match community DRAINING
+ set local-preference 0
+ set community {{ n.asn }}:1 additive
+!
+route-map FROM-CUSTOMER permit 20
+ set local-preference 200
+ set community {{ n.asn }}:1 additive
+!
+route-map FROM-PEER permit 10
+ set local-preference 100
+!
+route-map OWN permit 10
+ set community {{ n.asn }}:1
+!
+route-map TO-PEER permit 10
+ description peers get only our own and our customers' routes
+ match community CUSTOMER
+!
+route-map TO-CUSTOMER permit 10
+!
+router bgp {{ n.asn }}
+ bgp router-id {{ n.client_gw }}
+ timers bgp {{ timers.bgp_keepalive }} {{ timers.bgp_hold }}
+{% for l in n.links %}
+ neighbor {{ l.peer_ip }} remote-as {{ l.asn }}
+ neighbor {{ l.peer_ip }} description {{ l.peer }}
+ neighbor {{ l.peer_ip }} local-role {{ "provider" if l.customer else "peer" }}
+{% if timers.bfd and l.edge %}
+ neighbor {{ l.peer_ip }} bfd profile fast
+{% endif %}
+{% endfor %}
+ !
+ address-family ipv4 unicast
+  network {{ n.client }} route-map OWN
+{% for l in n.links %}
+  neighbor {{ l.peer_ip }} route-map FROM-{{ "CUSTOMER" if l.customer else "PEER" }} in
+  neighbor {{ l.peer_ip }} route-map TO-{{ "CUSTOMER" if l.customer else "PEER" }} out
+{% endfor %}
+ exit-address-family
+!
+end

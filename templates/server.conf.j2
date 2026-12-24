@@ -1,0 +1,29 @@
+{#- A server. It announces the service address to its edge router while it is healthy. -#}
+hostname {{ n.name }}
+!
+interface to-edge
+ ip address {{ n.ip }}/24
+!
+ip route 0.0.0.0/0 {{ n.gw }}
+!
+ip prefix-list SERVICE seq 5 permit {{ inv.service_ip }}/32
+!
+route-map ALL permit 10
+!
+route-map SERVICE permit 10
+ match ip address prefix-list SERVICE
+!
+router bgp {{ n.asn }}
+ bgp router-id {{ n.ip }}
+ timers bgp 3 9
+ neighbor {{ n.gw }} remote-as {{ inv.asn }}
+ !
+ address-family ipv4 unicast
+  ! A `network` line would do the same, but on 5 of 12 servers bgpd never
+  ! registered it with zebra. It then kept announcing the address after it was removed.
+  redistribute connected route-map SERVICE
+  neighbor {{ n.gw }} route-map ALL in
+  neighbor {{ n.gw }} route-map ALL out
+ exit-address-family
+!
+end

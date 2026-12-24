@@ -1,0 +1,124 @@
+{#- One of our edge routers. -#}
+hostname {{ n.name }}
+!
+interface lo
+ ip address {{ n.loopback }}/32
+ ip router isis core
+ isis passive
+!
+{% for l in n.backbone %}
+interface {{ l.ifname }}
+ description backbone to {{ l.peer }}
+ ip address {{ l.ip }}/31
+ ip router isis core
+ isis network point-to-point
+ isis metric {{ l.metric }}
+{% if timers.bfd %}
+ isis bfd
+ isis bfd profile fast
+{% endif %}
+!
+{% endfor %}
+{% for t in n.transits %}
+interface {{ t.ifname }}
+ description transit {{ t.peer }} AS{{ t.asn }}
+ ip address {{ t.ip }}/31
+!
+{% endfor %}
+interface to-srv
+ description servers
+ ip address {{ n.server_gw }}/24
+!
+bfd
+ profile fast
+  receive-interval {{ timers.bfd_interval_ms }}
+  transmit-interval {{ timers.bfd_interval_ms }}
+!
+router isis core
+ net {{ n.net }}
+ is-type level-2-only
+ log-adjacency-changes
+!
+rpki
+ rpki cache tcp {{ rpki_ip }} 8282 preference 1
+exit
+!
+ip prefix-list ANYCAST seq 5 permit {{ inv.anycast }}
+ip prefix-list SERVICE seq 5 permit {{ inv.service_ip }}/32
+ip prefix-list OURS seq 5 permit {{ inv.anycast }} le 32
+!
+ip prefix-list BOGONS seq 5 permit 0.0.0.0/8 le 32
+ip prefix-list BOGONS seq 10 permit 10.0.0.0/8 le 32
+ip prefix-list BOGONS seq 15 permit 100.64.0.0/10 le 32
+ip prefix-list BOGONS seq 20 permit 127.0.0.0/8 le 32
+ip prefix-list BOGONS seq 25 permit 169.254.0.0/16 le 32
+ip prefix-list BOGONS seq 30 permit 172.16.0.0/12 le 32
+ip prefix-list BOGONS seq 35 permit 192.168.0.0/16 le 32
+ip prefix-list BOGONS seq 40 permit 224.0.0.0/3 le 32
+ip prefix-list TOO-LONG seq 5 permit 0.0.0.0/0 ge 25
+!
+route-map FROM-TRANSIT deny 10
+ description nobody else may announce our addresses to us
+ match ip address prefix-list OURS
+!
+route-map FROM-TRANSIT deny 20
+ match ip address prefix-list BOGONS
+!
+route-map FROM-TRANSIT deny 30
+ match ip address prefix-list TOO-LONG
+!
+route-map FROM-TRANSIT deny 40
+ match rpki invalid
+!
+route-map FROM-TRANSIT permit 50
+!
+route-map FROM-SERVER permit 10
+ match ip address prefix-list SERVICE
+!
+route-map NOTHING deny 10
+!
+{% for t in n.transits %}
+route-map TO-{{ t.peer | upper }} permit 10
+ description only the anycast prefix ever leaves
+ match ip address prefix-list ANYCAST
+ set metric {{ t.med }}
+ set community {{ inv.asn }}:{{ n.tag }}{{ " graceful-shutdown" if drained }}
+!
+{% endfor %}
+router bgp {{ inv.asn }}
+ bgp router-id {{ n.loopback }}
+ bgp log-neighbor-changes
+ timers bgp {{ timers.bgp_keepalive }} {{ timers.bgp_hold }}
+{% for p in n.ibgp %}
+ neighbor {{ p.ip }} remote-as {{ inv.asn }}
+ neighbor {{ p.ip }} description {{ p.name }}
+ neighbor {{ p.ip }} update-source lo
+ neighbor {{ p.ip }} timers connect 5
+{% endfor %}
+{% for t in n.transits %}
+ neighbor {{ t.peer_ip }} remote-as {{ t.asn }}
+ neighbor {{ t.peer_ip }} description {{ t.peer }}
+ neighbor {{ t.peer_ip }} local-role customer
+ neighbor {{ t.peer_ip }} timers connect 5
+{% if timers.bfd %}
+ neighbor {{ t.peer_ip }} bfd profile fast
+{% endif %}
+{% endfor %}
+ neighbor {{ n.server_ip }} remote-as {{ n.server_asn }}
+ neighbor {{ n.server_ip }} description {{ n.site }}-srv
+ !
+ address-family ipv4 unicast
+  aggregate-address {{ inv.anycast }}
+{% for p in n.ibgp %}
+  neighbor {{ p.ip }} next-hop-self
+{% endfor %}
+{% for t in n.transits %}
+  neighbor {{ t.peer_ip }} maximum-prefix {{ inv.max_prefixes }}
+  neighbor {{ t.peer_ip }} route-map FROM-TRANSIT in
+  neighbor {{ t.peer_ip }} route-map TO-{{ t.peer | upper }} out
+{% endfor %}
+  neighbor {{ n.server_ip }} route-map FROM-SERVER in
+  neighbor {{ n.server_ip }} route-map NOTHING out
+ exit-address-family
+!
+end

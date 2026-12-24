@@ -1,0 +1,30 @@
+# The single source of truth. Every router config and the lab topology are built from this file.
+asn: 64500
+anycast: 203.0.113.0/24
+service_ip: 203.0.113.1
+
+pops: # the community tag shows which PoP announced a route
+  aus: {tag: 1}
+  iad: {tag: 2}
+  ams: {tag: 3}
+
+backbone: # IS-IS metrics, roughly the delay in milliseconds
+  - {a: aus, b: iad, metric: 30}
+  - {a: iad, b: ams, metric: 80}
+  - {a: aus, b: ams, metric: 120}
+
+transits: # each buys us one main PoP and one backup, with one client network behind it
+  t1: {asn: 64510, home: aus, backup: iad, client: 198.51.100.0/24}
+  t2: {asn: 64520, home: iad, backup: ams, client: 192.0.2.0/24}
+  t3: {asn: 64530, home: ams, backup: aus, client: 198.18.3.0/24}
+
+rogue: {asn: 64666, transit: t3, prefix: 198.18.66.0/24}
+
+timers:
+  bfd: true
+  bfd_interval_ms: 300 # a neighbour is declared dead after 3 missed packets
+  bgp_keepalive: 10
+  bgp_hold: 30
+
+max_prefixes: 50 # what we accept from one transit
+transit_rov: false # whether the transits drop RPKI-invalid routes

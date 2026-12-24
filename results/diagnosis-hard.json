@@ -1,0 +1,454 @@
+[
+ {
+  "fault": "dead_service + link_down",
+  "truth": [
+   "dead_service at ams",
+   "link_down at ams-t2"
+  ],
+  "found": [
+   "link_down at ams-t2",
+   "dead_service at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.7
+ },
+ {
+  "fault": "silent_link + prefix_limit",
+  "truth": [
+   "prefix_limit at t2",
+   "silent_link at ams-t2"
+  ],
+  "found": [
+   "prefix_limit at t2",
+   "silent_link at ams-t2"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.1
+ },
+ {
+  "fault": "service_withdrawn + wrong_asn",
+  "truth": [
+   "service_withdrawn at aus",
+   "wrong_asn at aus-t1"
+  ],
+  "found": [
+   "wrong_asn at aus-t1",
+   "service_withdrawn at aus"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.5
+ },
+ {
+  "fault": "loss of 5%",
+  "truth": [
+   "packet_loss at aus-ams"
+  ],
+  "found": [
+   "packet_loss at aus-ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.0
+ },
+ {
+  "fault": "loss of 2%",
+  "truth": [
+   "packet_loss at iad-ams"
+  ],
+  "found": [],
+  "missed": 1,
+  "extra": 0,
+  "seconds": 4.5
+ },
+ {
+  "fault": "prefix_limit + link_down",
+  "truth": [
+   "link_down at iad-t2",
+   "prefix_limit at t2"
+  ],
+  "found": [
+   "link_down at iad-t2",
+   "prefix_limit at t2"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.8
+ },
+ {
+  "fault": "stray route",
+  "truth": [
+   "unexplained at t2"
+  ],
+  "found": [
+   "unexplained at t2"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 11.1
+ },
+ {
+  "fault": "loss of 2%",
+  "truth": [
+   "packet_loss at iad-ams"
+  ],
+  "found": [
+   "packet_loss at iad-ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.8
+ },
+ {
+  "fault": "link_down + dead_service",
+  "truth": [
+   "dead_service at iad",
+   "link_down at aus-ams"
+  ],
+  "found": [
+   "link_down at aus-ams",
+   "dead_service at iad"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.6
+ },
+ {
+  "fault": "loss of 5%",
+  "truth": [
+   "packet_loss at aus-iad"
+  ],
+  "found": [
+   "packet_loss at aus-iad"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.7
+ },
+ {
+  "fault": "service_withdrawn + wrong_asn",
+  "truth": [
+   "service_withdrawn at ams",
+   "wrong_asn at ams-t2"
+  ],
+  "found": [
+   "wrong_asn at ams-t2",
+   "service_withdrawn at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.1
+ },
+ {
+  "fault": "admin_down + packet_loss",
+  "truth": [
+   "admin_down at ams-t3",
+   "packet_loss at aus-t3"
+  ],
+  "found": [
+   "packet_loss at aus-t3",
+   "admin_down at ams-t3"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.6
+ },
+ {
+  "fault": "isis_down + dead_service",
+  "truth": [
+   "dead_service at ams",
+   "isis_down at aus-iad"
+  ],
+  "found": [
+   "isis_down at aus-iad",
+   "dead_service at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.5
+ },
+ {
+  "fault": "stray route",
+  "truth": [
+   "unexplained at t1"
+  ],
+  "found": [
+   "unexplained at t1"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 10.9
+ },
+ {
+  "fault": "loss of 2%",
+  "truth": [
+   "packet_loss at ams-t3"
+  ],
+  "found": [],
+  "missed": 1,
+  "extra": 0,
+  "seconds": 5.0
+ },
+ {
+  "fault": "loss of 5%",
+  "truth": [
+   "packet_loss at aus-t1"
+  ],
+  "found": [
+   "packet_loss at aus-t1"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.3
+ },
+ {
+  "fault": "stray route",
+  "truth": [
+   "unexplained at t1"
+  ],
+  "found": [
+   "unexplained at t1"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 10.9
+ },
+ {
+  "fault": "prefix_limit + isis_down",
+  "truth": [
+   "isis_down at aus-iad",
+   "prefix_limit at t3"
+  ],
+  "found": [
+   "isis_down at aus-iad",
+   "prefix_limit at t3"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.1
+ },
+ {
+  "fault": "admin_down + dead_service",
+  "truth": [
+   "admin_down at iad-t2",
+   "dead_service at ams"
+  ],
+  "found": [
+   "admin_down at iad-t2",
+   "dead_service at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.4
+ },
+ {
+  "fault": "dead_service + silent_link",
+  "truth": [
+   "dead_service at ams",
+   "silent_link at aus-iad"
+  ],
+  "found": [
+   "silent_link at aus-iad",
+   "dead_service at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.8
+ },
+ {
+  "fault": "mtu_mismatch + port_filter",
+  "truth": [
+   "mtu_mismatch at ams-t2",
+   "port_filter at ams"
+  ],
+  "found": [
+   "mtu_mismatch at ams-t2",
+   "port_filter at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 9.9
+ },
+ {
+  "fault": "export_filter + isis_down",
+  "truth": [
+   "export_filter at aus",
+   "isis_down at aus-iad"
+  ],
+  "found": [
+   "isis_down at aus-iad",
+   "export_filter at aus"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.0
+ },
+ {
+  "fault": "port_filter + wrong_asn",
+  "truth": [
+   "port_filter at iad",
+   "wrong_asn at aus-t3"
+  ],
+  "found": [
+   "wrong_asn at aus-t3",
+   "port_filter at iad"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 9.8
+ },
+ {
+  "fault": "silent_link + hijack",
+  "truth": [
+   "hijack at AS64666",
+   "silent_link at aus-iad"
+  ],
+  "found": [
+   "silent_link at aus-iad",
+   "hijack at AS64666"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.6
+ },
+ {
+  "fault": "stray route",
+  "truth": [
+   "unexplained at t1"
+  ],
+  "found": [
+   "unexplained at t1"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 11.1
+ },
+ {
+  "fault": "loss of 5%",
+  "truth": [
+   "packet_loss at aus-t1"
+  ],
+  "found": [
+   "packet_loss at aus-t1"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.3
+ },
+ {
+  "fault": "loss of 2%",
+  "truth": [
+   "packet_loss at aus-t3"
+  ],
+  "found": [],
+  "missed": 1,
+  "extra": 0,
+  "seconds": 4.5
+ },
+ {
+  "fault": "export_filter + hijack",
+  "truth": [
+   "export_filter at iad",
+   "hijack at AS64666"
+  ],
+  "found": [
+   "export_filter at iad",
+   "hijack at AS64666"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.0
+ },
+ {
+  "fault": "mtu_mismatch + wrong_asn",
+  "truth": [
+   "mtu_mismatch at ams-t3",
+   "wrong_asn at aus-t1"
+  ],
+  "found": [
+   "wrong_asn at aus-t1",
+   "mtu_mismatch at ams-t3"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.8
+ },
+ {
+  "fault": "stray route",
+  "truth": [
+   "unexplained at t3"
+  ],
+  "found": [
+   "unexplained at t3"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 10.8
+ },
+ {
+  "fault": "port_filter + service_withdrawn",
+  "truth": [
+   "port_filter at ams",
+   "service_withdrawn at aus"
+  ],
+  "found": [
+   "service_withdrawn at aus",
+   "port_filter at ams"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 10.1
+ },
+ {
+  "fault": "packet_loss + silent_link",
+  "truth": [
+   "packet_loss at iad-t1",
+   "silent_link at ams-t2"
+  ],
+  "found": [
+   "packet_loss at iad-t1",
+   "silent_link at ams-t2"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 5.2
+ },
+ {
+  "fault": "loss of 5%",
+  "truth": [
+   "packet_loss at aus-t3"
+  ],
+  "found": [],
+  "missed": 1,
+  "extra": 0,
+  "seconds": 4.3
+ },
+ {
+  "fault": "loss of 2%",
+  "truth": [
+   "packet_loss at iad-t1"
+  ],
+  "found": [
+   "packet_loss at iad-t1"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.9
+ },
+ {
+  "fault": "prefix_limit + mtu_mismatch",
+  "truth": [
+   "mtu_mismatch at aus-iad",
+   "prefix_limit at t3"
+  ],
+  "found": [
+   "mtu_mismatch at aus-iad",
+   "prefix_limit at t3"
+  ],
+  "missed": 0,
+  "extra": 0,
+  "seconds": 4.5
+ }
+]

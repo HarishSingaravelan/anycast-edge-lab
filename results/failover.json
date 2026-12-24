@@ -1,0 +1,222 @@
+{
+ "link_down": [
+  {
+   "sent": 500,
+   "lost": 7,
+   "outage_ms": 70,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 6,
+   "outage_ms": 60,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 7,
+   "outage_ms": 70,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 7,
+   "outage_ms": 70,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 6,
+   "outage_ms": 60,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 6,
+   "outage_ms": 60,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 6,
+   "outage_ms": 60,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 6,
+   "outage_ms": 60,
+   "recovered": true
+  },
+  {
+   "sent": 500,
+   "lost": 1,
+   "outage_ms": 10,
+   "recovered": true
+  }
+ ],
+ "silent_with_bfd": [
+  {
+   "sent": 600,
+   "lost": 106,
+   "outage_ms": 1060,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 113,
+   "outage_ms": 1130,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 109,
+   "outage_ms": 1090,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 94,
+   "outage_ms": 940,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 91,
+   "outage_ms": 910,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 96,
+   "outage_ms": 960,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 106,
+   "outage_ms": 1060,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 94,
+   "outage_ms": 940,
+   "recovered": true
+  },
+  {
+   "sent": 600,
+   "lost": 122,
+   "outage_ms": 1220,
+   "recovered": true
+  }
+ ],
+ "hijack": {
+  "transits do not check": {
+   "t1": "rogue",
+   "t2": "rogue",
+   "t3": "rogue"
+  },
+  "transits check RPKI": {
+   "t1": "aus",
+   "t2": "iad",
+   "t3": "ams"
+  }
+ },
+ "drain": [
+  {
+   "sent": 1000,
+   "lost": 0,
+   "outage_ms": 0,
+   "recovered": true,
+   "pop": "aus",
+   "moved_to": "iad",
+   "long_download_survived": false
+  },
+  {
+   "sent": 1000,
+   "lost": 0,
+   "outage_ms": 0,
+   "recovered": true,
+   "pop": "iad",
+   "moved_to": "ams",
+   "long_download_survived": false
+  },
+  {
+   "sent": 1000,
+   "lost": 0,
+   "outage_ms": 0,
+   "recovered": true,
+   "pop": "ams",
+   "moved_to": "aus",
+   "long_download_survived": false
+  }
+ ],
+ "shutdown": [
+  {
+   "sent": 1000,
+   "lost": 0,
+   "outage_ms": 0,
+   "recovered": true,
+   "pop": "aus",
+   "moved_to": "iad",
+   "long_download_survived": false
+  },
+  {
+   "sent": 1000,
+   "lost": 0,
+   "outage_ms": 0,
+   "recovered": true,
+   "pop": "iad",
+   "moved_to": "ams",
+   "long_download_survived": false
+  },
+  {
+   "sent": 1000,
+   "lost": 0,
+   "outage_ms": 0,
+   "recovered": true,
+   "pop": "ams",
+   "moved_to": "aus",
+   "long_download_survived": false
+  }
+ ],
+ "silent_without_bfd": [
+  {
+   "sent": 4000,
+   "lost": 2227,
+   "outage_ms": 22270,
+   "recovered": true
+  },
+  {
+   "sent": 4000,
+   "lost": 2243,
+   "outage_ms": 22430,
+   "recovered": true
+  },
+  {
+   "sent": 4000,
+   "lost": 2225,
+   "outage_ms": 22250,
+   "recovered": true
+  },
+  {
+   "sent": 4000,
+   "lost": 2985,
+   "outage_ms": 29850,
+   "recovered": true
+  },
+  {
+   "sent": 4000,
+   "lost": 3003,
+   "outage_ms": 30030,
+   "recovered": true
+  },
+  {
+   "sent": 4000,
+   "lost": 2320,
+   "outage_ms": 23200,
+   "recovered": true
+  }
+ ]
+}

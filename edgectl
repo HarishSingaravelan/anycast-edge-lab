@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Runs the anycast lab. Set LAB=2 to work on a second copy beside the first."""
+
+import argparse
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+from edgelab import faults, lab, measure, model, ops
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    sub = p.add_subparsers(dest="command", required=True)
+    sub.add_parser("up", help="start the lab and wait until it is healthy")
+    sub.add_parser("down", help="remove the lab")
+    c = sub.add_parser("check", help="find problems, with evidence; fails if there are any")
+    c.add_argument("--wait", type=int, default=0, help="seconds to wait for a healthy network")
+    for name, text in (("drain", "move users away from a PoP"), ("undrain", "bring them back")):
+        c = sub.add_parser(name, help=text)
+        c.add_argument("pop")
+        if name == "drain":
+            c.add_argument("--force", action="store_true", help="skip the safety checks")
+    for name, text in (("break", "cause a fault"), ("fix", "undo it")):
+        c = sub.add_parser(name, help=text)
+        c.add_argument("fault", choices=faults.FAULTS)
+        c.add_argument("place", help="such as aus, aus-t1, t1 or AS64666")
+    c = sub.add_parser("render", help="write the router configs without applying them")
+    c.add_argument("out", type=Path)
+    c.add_argument("--drained", action="store_true")
+    sub.add_parser("handover", help="write a shift handover note from what is true now")
+    c = sub.add_parser("measure", help="failover, drain and hijack experiments")
+    c.add_argument("out", type=Path)
+    c.add_argument("names", nargs="*", help=f"any of {', '.join(measure.EXPERIMENTS)}")
+    c = sub.add_parser("evaluate", help="score the diagnosis on random faults")
+    c.add_argument("out", type=Path)
+    c.add_argument("--rounds", type=int, default=1)
+    c.add_argument("--seed", type=int, default=1)
+    c.add_argument("--hard", action="store_true", help="two faults at once, and mild or unknown ones")
+    a = p.parse_args()
+
+    m = model.load(os.environ.get("INVENTORY", model.ROOT / "inventory.yml"))
+    if a.command == "up":
+        lab.up(m)
+        print(f"healthy after {ops.wait_healthy(m, 120):.0f} s")
+    elif a.command == "down":
+        lab.down()
+    elif a.command == "check":
+        if a.wait:
+            try:
+                ops.wait_healthy(m, a.wait)
+            except TimeoutError:
+                pass
+        found = ops.findings(m)
+        for f in found:
+            print(f"{f.cause} at {f.place}\n  evidence: {f.evidence}\n  next:     {f.runbook}")
+        print(f"{len(found)} problems" if found else "healthy")
+        raise SystemExit(bool(found))
+    elif a.command == "drain":
+        print(f"{a.pop} has no users after {ops.drain(m, a.pop, a.force):.1f} s")
+    elif a.command == "undrain":
+        print(f"{a.pop} is serving again after {ops.undrain(m, a.pop):.1f} s")
+    elif a.command in ("break", "fix"):
+        places, cause, undo = faults.FAULTS[a.fault]
+        if a.place not in places(m):
+            p.error(f"{a.fault} can happen at: {', '.join(places(m))}")
+        (cause if a.command == "break" else undo)(m, a.place)
+    elif a.command == "render":
+        a.out.mkdir(parents=True, exist_ok=True)
+        for pop, e in m.edges.items():
+            text = model.config(m, "edge", e, lab.LAB, a.drained)
+            (a.out / f"{pop}-edge.conf").write_text(text, encoding="utf-8", newline="\n")
+    elif a.command == "handover":
+        print(ops.handover(m, datetime.now(timezone.utc)))
+    else:
+        if a.command == "measure":
+            result = {n: measure.EXPERIMENTS[n](m) for n in a.names or measure.EXPERIMENTS}
+        else:
+            result = measure.evaluate(m, a.rounds, a.seed, a.hard)
+        a.out.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

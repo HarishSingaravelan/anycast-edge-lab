@@ -1,0 +1,68 @@
+# Changes the edge routers one PoP at a time. Users are moved away first. If a check fails,
+# that PoP goes back to its old config and the PoPs after it are never touched.
+#
+# Edit inventory.yml, then:
+#   ./edgectl render build/change --drained
+#   ansible-playbook -i ansible/inventory.yml ansible/rollout.yml
+- name: Roll out a new config
+  hosts: edges
+  serial: 1
+  any_errors_fatal: true
+  gather_facts: false
+  vars:
+    config_dir: "{{ playbook_dir }}/../build/change"
+    edgectl: "{{ playbook_dir }}/../edgectl"
+    reload: python3 /usr/lib/frr/frr-reload.py
+  tasks:
+    - name: Stop if the network already has a problem
+      ansible.builtin.command: "'{{ edgectl }}' check"
+      delegate_to: localhost
+      vars: {ansible_connection: local}
+      changed_when: false
+
+    - name: Change this PoP
+      block:
+        - name: Keep the config that works now
+          ansible.builtin.shell: vtysh -c 'show running-config no-header' > /tmp/before.conf
+          changed_when: false
+
+        - name: Make sure we could go back to it
+          ansible.builtin.command: "{{ reload }} --test /tmp/before.conf"
+          changed_when: false
+
+        - name: Move users away
+          ansible.builtin.command: "'{{ edgectl }}' drain {{ inventory_hostname }}"
+          delegate_to: localhost
+          vars: {ansible_connection: local}
+
+        - name: Copy the new config, which keeps the PoP drained
+          ansible.builtin.copy:
+            src: "{{ config_dir }}/{{ inventory_hostname }}-edge.conf"
+            dest: /tmp/new.conf
+            mode: "0640"
+
+        - name: Show what will change
+          ansible.builtin.command: "{{ reload }} --test /tmp/new.conf"
+          register: changes
+          changed_when: false
+
+        - name: Apply it
+          ansible.builtin.command: "{{ reload }} --reload /tmp/new.conf"
+
+        - name: Check the whole network
+          ansible.builtin.command: "'{{ edgectl }}' check --wait 20"
+          delegate_to: localhost
+          vars: {ansible_connection: local}
+          changed_when: false
+
+        - name: Bring users back
+          ansible.builtin.command: "'{{ edgectl }}' undrain {{ inventory_hostname }}"
+          delegate_to: localhost
+          vars: {ansible_connection: local}
+      rescue:
+        - name: Go back to the old config
+          ansible.builtin.command: "{{ reload }} --reload /tmp/before.conf"
+
+        - name: Stop the rollout
+          ansible.builtin.fail:
+            msg: "{{ inventory_hostname }} was rolled back. The PoPs after it were not touched."

@@ -1,0 +1,22 @@
+{#- A customer of a transit that can be told to hijack our address. -#}
+hostname {{ n.name }}
+!
+interface {{ n.ifname }}
+ ip address {{ n.ip }}/31
+!
+ip route {{ n.prefix }} blackhole
+!
+route-map ALL permit 10
+!
+router bgp {{ n.asn }}
+ bgp router-id {{ n.ip }}
+ neighbor {{ n.peer_ip }} remote-as {{ n.transit_asn }}
+ neighbor {{ n.peer_ip }} local-role customer
+ !
+ address-family ipv4 unicast
+  network {{ n.prefix }}
+  neighbor {{ n.peer_ip }} route-map ALL in
+  neighbor {{ n.peer_ip }} route-map ALL out
+ exit-address-family
+!
+end

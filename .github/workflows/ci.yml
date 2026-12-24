@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+  lab:
+    # Starts the whole network, breaks it, drains it, and rolls out a good and a bad change.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
+      - name: Install containerlab
+        run: |
+          curl -sfLo clab.tar.gz https://github.com/srl-labs/containerlab/releases/download/v0.75.0/containerlab_0.75.0_linux_amd64.tar.gz
+          tar xzf clab.tar.gz containerlab
+          sudo install -o root -m 4755 containerlab /usr/local/bin/containerlab
+          sudo groupadd -f clab_admins && sudo usermod -aG clab_admins "$USER"
+          rm clab.tar.gz containerlab
+      - run: sg clab_admins -c 'bash tests/lab_test.sh'
